@@ -6,13 +6,13 @@
 # then, once all replicates are done:
 #   3. 03_average_replicates.py     -> results/vmax_km_ratio_average.pdf (average of the ratios + test vs Tr)
 #
-# Usage:  scripts/run_all_replicates.sh [N ...]      (default: 1 2 3)
+# Usage:  ./run_all_replicates.sh [N ...]      (default: 1 2 3)
 # Extra options for 03_average_replicates.py can be given through AVG_OPTS, e.g.
-#         AVG_OPTS="--reference Tr --alpha 0.05" scripts/run_all_replicates.sh
+#         AVG_OPTS="--reference Tr --alpha 0.05" ./run_all_replicates.sh
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PYTHON="$ROOT/.venv/bin/python"
 DATA="$ROOT/data/interim"
 RESULTS="$ROOT/results"

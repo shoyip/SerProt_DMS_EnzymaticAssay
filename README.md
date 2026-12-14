@@ -52,7 +52,7 @@ uv run python 03a_average_replicates_without_5mM.py data/interim/Replicate{1,2,3
 Or do 01-03 for replicates 1, 2 and 3 in one go:
 
 ```bash
-scripts/run_all_replicates.sh            # or e.g. scripts/run_all_replicates.sh 3
+./run_all_replicates.sh            # or e.g. ./run_all_replicates.sh 3
 ```
 
 Every script prints what it does step by step; `--help` lists the options (variants, concentrations,
