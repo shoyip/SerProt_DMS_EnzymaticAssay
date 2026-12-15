@@ -82,11 +82,7 @@ def main():
         ratio_errors.append(error)
         print(f"      {variant:8s} ratio = {mean:.3g} +- {error:.2g}")
 
-    print(f"[3/4] Plotting the averaged ratios -> {args.output_pdf}")
-    ktk.plot_ratio_pdf(args.output_pdf, variants_to_plot, ratios, ratio_errors,
-                       n_replicates=len(replicates))
-
-    print(f"[4/4] Compatibility of each averaged ratio with {args.reference} (z-test, H0: the two averages coincide)")
+    print(f"[3/4] Compatibility of each averaged ratio with {args.reference} (z-test, H0: the two averages coincide)")
     ref = variants_to_plot.index(args.reference)
     z_crit, results = ktk.compatibility_test(variants_to_plot, ratios, ratio_errors, args.reference, args.alpha)
     print(f"      {args.reference} ratio = {ratios[ref]:.3g} +- {ratio_errors[ref]:.2g};  "
@@ -96,6 +92,10 @@ def main():
         verdict = (f"DIFFERENT from {args.reference} (reject H0)" if different
                    else f"compatible with {args.reference} (H0 not rejected)")
         print(f"      {variant:8s} ratio = {ratio:6.3g} +- {err:<5.2g} z = {z:+6.2f}  p = {p_value:.2g}  -> {verdict}")
+
+    print(f"[4/4] Plotting the averaged ratios with significance brackets -> {args.output_pdf}")
+    ktk.plot_ratio_pdf(args.output_pdf, variants_to_plot, ratios, ratio_errors, n_replicates=len(replicates),
+                       reference=args.reference, p_values={v: p for v, _, p, _ in results})
     print("Done.")
 
 

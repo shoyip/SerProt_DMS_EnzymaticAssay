@@ -103,17 +103,45 @@ def replicates_label(n):
     return f"Average over {words[n] if n < len(words) else n} replicates"
 
 
-def plot_ratio_pdf(pdf_filename, variants_to_plot, ratios, ratio_errors, n_replicates=3):
+def significance_stars(p_value):
+    """Conventional star code for a p-value."""
+    for threshold, stars in ((1e-4, "****"), (1e-3, "***"), (1e-2, "**"), (5e-2, "*")):
+        if p_value < threshold:
+            return stars
+    return "ns"
+
+
+def plot_ratio_pdf(pdf_filename, variants_to_plot, ratios, ratio_errors, n_replicates=3,
+                   reference=None, p_values=None):
     """Ratio (Vmax/Km)_AAPR / (Vmax/Km)_AAPK per variant, log y axis.
 
     The points (averages over the replicates) are labelled "Ratio over <n_replicates> replicates" in the legend.
+    If p_values ({variant: p} against `reference`) is given, a bracket with stars joins the reference and each
+    variant, and the star code is explained in the legend.
     """
     with plt.rc_context({**style, "pdf.fonttype": 42}), PdfPages(pdf_filename) as pdf:
         fig, ax = plt.subplots(figsize=(6, 4.5))
         ax.errorbar(range(len(variants_to_plot)), ratios, yerr=ratio_errors, fmt="o", color="black",
                     markerfacecolor="none", capsize=3, label=replicates_label(n_replicates))
         ax.set_yscale("log")  # log10 y axis
-        ax.axhline(1, color="gray", linestyle="--", linewidth=0.8)  # no preference between the two substrates
+        if p_values:
+            ref_i = variants_to_plot.index(reference)
+            top = max(r + e for r, e in zip(ratios, ratio_errors))
+            level = top * 1.15
+            # nearest variants first so that the short brackets sit below the long ones
+            for variant in sorted(p_values, key=lambda v: abs(variants_to_plot.index(v) - ref_i)):
+                i = variants_to_plot.index(variant)
+                ax.plot([ref_i, ref_i, i, i], [level / 1.08, level, level, level / 1.08], color="black", linewidth=0.8)
+                ax.text((ref_i + i) / 2, level, significance_stars(p_values[variant]), ha="center",
+                        va="bottom", fontsize=11 if p_values[variant] < 5e-2 else 9)
+                level *= 2.0
+            ax.set_ylim(top=level * 1.2)
+            ax.plot([], [], " ", label=f"**** $p<0.0001$ (z-test vs {reference})")
+        if reference in variants_to_plot:  # dashed line at the reference ratio, shaded by its error
+            ref_i = variants_to_plot.index(reference)
+            lo, hi = ratios[ref_i] - ratio_errors[ref_i], ratios[ref_i] + ratio_errors[ref_i]
+            ax.axhline(ratios[ref_i], color="gray", linestyle="--", linewidth=0.8)
+            ax.axhspan(lo, hi, color="gray", alpha=0.2, linewidth=0)
         ax.legend(frameon=False, fontsize=10, loc="lower left", bbox_to_anchor=(0, 0.02))
         ax.set_xticks(range(len(variants_to_plot)))
         ax.set_xticklabels(variants_to_plot, rotation=45, ha="right")

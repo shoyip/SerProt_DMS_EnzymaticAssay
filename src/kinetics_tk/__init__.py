@@ -27,6 +27,7 @@ from kinetics_tk.plotting import (
     plot_kinetics_pdf,
     plot_michaelis_menten_pdf,
     plot_ratio_pdf,
+    significance_stars,
     style,
     text_box,
 )
@@ -36,5 +37,5 @@ __all__ = [
     "compatibility_test", "efficiency", "efficiency_ratio", "first_order_decay", "fit_all_slopes",
     "fit_michaelis_menten", "fit_slope", "get_activity", "get_slopes", "group_wells_by_variant", "line",
     "load_json", "michaelis_menten", "parse_substrates", "plate_wells", "plot_kinetics_pdf", "plot_michaelis_menten_pdf",
-    "plot_ratio_pdf", "row_of_variant", "save_json", "slope_label", "style", "text_box", "weighted_average",
+    "plot_ratio_pdf", "significance_stars", "row_of_variant", "save_json", "slope_label", "style", "text_box", "weighted_average",
 ]

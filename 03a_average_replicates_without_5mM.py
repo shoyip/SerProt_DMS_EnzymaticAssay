@@ -207,14 +207,42 @@ def replicates_label(n):
     return f"Ratio over {words[n] if n < len(words) else n} replicates"
 
 
-def plot_ratio_page(pdf, variants, ratios, ratio_errors, n_replicates):
-    """Averaged ratio per variant, log y axis; the points are labelled "Ratio over <n> replicates" in the legend."""
+def significance_stars(p_value):
+    """Conventional star code for a p-value."""
+    for threshold, stars in ((1e-4, "****"), (1e-3, "***"), (1e-2, "**"), (5e-2, "*")):
+        if p_value < threshold:
+            return stars
+    return "ns"
+
+
+def plot_ratio_page(pdf, variants, ratios, ratio_errors, n_replicates, reference=None, p_values=None):
+    """Averaged ratio per variant, log y axis; the points are labelled "Ratio over <n> replicates" in the legend.
+
+    If p_values ({variant: p} against `reference`) is given, a bracket with stars joins the reference and each
+    variant, and the star code is explained in the legend.
+    """
     with plt.rc_context({**style}):
         fig, ax = plt.subplots(figsize=(6, 4.5))
         ax.errorbar(range(len(variants)), ratios, yerr=ratio_errors, fmt="o", color="black",
                     markerfacecolor="none", capsize=3, label=replicates_label(n_replicates))
         ax.set_yscale("log")  # log10 y axis
-        ax.axhline(1, color="gray", linestyle="--", linewidth=0.8)  # no preference between the two substrates
+        if p_values:
+            ref_i = variants.index(reference)
+            level = max(r + e for r, e in zip(ratios, ratio_errors)) * 1.15
+            # nearest variants first so that the short brackets sit below the long ones
+            for variant in sorted(p_values, key=lambda v: abs(variants.index(v) - ref_i)):
+                i = variants.index(variant)
+                ax.plot([ref_i, ref_i, i, i], [level / 1.08, level, level, level / 1.08], color="black", linewidth=0.8)
+                ax.text((ref_i + i) / 2, level, significance_stars(p_values[variant]), ha="center",
+                        va="bottom", fontsize=11 if p_values[variant] < 5e-2 else 9)
+                level *= 2.0
+            ax.set_ylim(top=level * 1.2)
+            ax.plot([], [], " ", label=f"**** $p<0.0001$ (z-test vs {reference})")
+        if reference in variants:  # dashed line at the reference ratio, shaded by its error
+            ref_i = variants.index(reference)
+            ax.axhline(ratios[ref_i], color="gray", linestyle="--", linewidth=0.8)
+            ax.axhspan(ratios[ref_i] - ratio_errors[ref_i], ratios[ref_i] + ratio_errors[ref_i],
+                       color="gray", alpha=0.2, linewidth=0)
         ax.legend(frameon=False, fontsize=10, loc="lower left", bbox_to_anchor=(0, 0.02))
         ax.set_xticks(range(len(variants)))
         ax.set_xticklabels(variants, rotation=45, ha="right")
@@ -318,11 +346,8 @@ def main():
         ratio_errors.append(error)
         out(f"      {variant:8s} ratio = {mean:.3g} +- {error:.2g}")
 
-    print(f"[4/5] Plotting the averaged ratios")
-    plot_ratio_page(pdf, variants, ratios, ratio_errors, len(replicates))
-
     out()
-    out(f"[5/5] Compatibility of each averaged ratio with {args.reference} (z-test, H0: the two averages coincide)")
+    out(f"[4/5] Compatibility of each averaged ratio with {args.reference} (z-test, H0: the two averages coincide)")
     ref = variants.index(args.reference)
     z_crit, results = compatibility_test(variants, ratios, ratio_errors, args.reference, args.alpha)
     out(f"      {args.reference} ratio = {ratios[ref]:.3g} +- {ratio_errors[ref]:.2g};  "
@@ -332,6 +357,9 @@ def main():
         verdict = (f"DIFFERENT from {args.reference} (reject H0)" if different
                    else f"compatible with {args.reference} (H0 not rejected)")
         out(f"      {variant:8s} ratio = {ratio:6.3g} +- {err:<5.2g} z = {z:+6.2f}  p = {p_value:.2g}  -> {verdict}")
+    print(f"[5/5] Plotting the averaged ratios with significance brackets")
+    plot_ratio_page(pdf, variants, ratios, ratio_errors, len(replicates),
+                    reference=args.reference, p_values={v: p for v, _, p, _ in results})
     plot_summary_page(pdf, summary)
     pdf.close()
     print(f"Report -> {args.output_pdf}")
