@@ -5,6 +5,7 @@
 #   2. 02_fit_michaelis_menten.py   -> results/michaelis_menten_fits_<N>.pdf
 # then, once all replicates are done:
 #   3. 03_average_replicates.py     -> results/vmax_km_ratio_average.pdf (average of the ratios + test vs Tr)
+#   4. 04_plot_mcherry_levels.py    -> results/mcherry_levels.pdf (mCherry level per variant and replicate)
 #
 # Usage:  ./run_all_replicates.sh [N ...]      (default: 1 2 3)
 # Extra options for 03_average_replicates.py can be given through AVG_OPTS, e.g.
@@ -48,4 +49,8 @@ if (( ${#done_jsons[@]} > 0 )); then
     # shellcheck disable=SC2086
     "$PYTHON" "$ROOT/03_average_replicates.py" "${done_jsons[@]}" \
         --output-pdf "$RESULTS/vmax_km_ratio_average.pdf" ${AVG_OPTS:-}
+
+    echo "--- Step 4: mCherry levels"
+    "$PYTHON" "$ROOT/04_plot_mcherry_levels.py" "${done_jsons[@]}" \
+        --output-pdf "$RESULTS/mcherry_levels.pdf"
 fi
