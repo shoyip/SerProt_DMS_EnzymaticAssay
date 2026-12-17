@@ -3,7 +3,7 @@
 The mCherry fluorescence ("mCherry_init", measured before the kinetics) is read from every well of each variant
 in each replicate JSON. Per replicate and variant, the bar is the mean over the variant's wells (all substrates and
 concentrations) and the error bar is the standard deviation over these wells; the individual wells are overlaid as
-open circles. The bars of the replicates are grouped per variant.
+open circles. The bars of the variants are grouped per replicate (colored with the Octave palette).
 
 Usage:  python 04_plot_mcherry_levels.py [REP1.json REP2.json REP3.json] [--variants Tr TrY228M ...]
             [--output-pdf results/mcherry_levels.pdf]
@@ -23,7 +23,8 @@ import kinetics_tk as ktk
 ROOT = Path(__file__).resolve().parents[0]
 DEFAULT_FILES = [str(ROOT / "data" / "interim" / f"Replicate{n}_updated.json") for n in (1, 2, 3)]
 LABELS = {"Tr": "WT", "TrY228M": "Y228M", "TrS190G": "S190G", "TrG226A": "G226A"}  # tick labels
-SHADES = ["0.9", "0.6", "0.3"]  # light to dark gray, one per replicate
+OCTAVE_COLORS = [(0, 0.4470, 0.7410), (0.8500, 0.3250, 0.0980), (0.9290, 0.6940, 0.1250), (0.4940, 0.1840, 0.5560),
+                 (0.4660, 0.6740, 0.1880), (0.3010, 0.7450, 0.9330), (0.6350, 0.0780, 0.1840)]  # Octave default colororder, one per variant
 
 
 def mcherry_values(d, variant, n_rows=8, n_cols=12):
@@ -55,22 +56,23 @@ def main():
             means[r, i], stds[r, i] = values.mean(), values.std(ddof=1)
             print(f"      replicate {r + 1}  {args.variants[i]:8s} mCherry = {means[r, i]:.0f} +- {stds[r, i]:.0f} (n = {len(values)})")
 
-    width = 0.8 / n_rep
+    width = 0.8 / n_var
     with plt.rc_context({**ktk.style, "pdf.fonttype": 42}), PdfPages(args.output_pdf) as pdf:
         fig, ax = plt.subplots(figsize=(6, 4.5))
-        for r in range(n_rep):
-            x = np.arange(n_var) + (r - (n_rep - 1) / 2) * width
-            ax.bar(x, means[r], width, yerr=stds[r], capsize=3, color=SHADES[r % len(SHADES)], edgecolor="black",
-                   linewidth=0.8, label=f"Replicate {r + 1}")
-            for xi, values in zip(x, wells[r]):
+        for i, v in enumerate(args.variants):
+            x = np.arange(n_rep) + (i - (n_var - 1) / 2) * width
+            ax.bar(x, means[:, i], width, yerr=stds[:, i], capsize=3, color=OCTAVE_COLORS[i % len(OCTAVE_COLORS)],
+                   edgecolor="black", linewidth=0.8, label=LABELS.get(v, v))
+            for xi, r in zip(x, range(n_rep)):
+                values = wells[r][i]
                 ax.plot(np.full(len(values), xi), values, "o", color="black", markerfacecolor="none",
                         markersize=2.5, markeredgewidth=0.5)
-        ax.set_xticks(range(n_var))
-        ax.set_xticklabels([LABELS.get(v, v) for v in args.variants], rotation=45, ha="right")
+        ax.set_xticks(range(n_rep))
+        ax.set_xticklabels([f"Replicate {r + 1}" for r in range(n_rep)], rotation=45, ha="right")
         ax.set_ylabel("mCherry (RFU)")
         ax.set_ylim(bottom=0)
         ax.set_yticks([0, 400, 800])
-        ax.legend(frameon=False, fontsize=10, loc="upper left", bbox_to_anchor=(0, 1.12), ncol=n_rep)
+        ax.legend(frameon=False, fontsize=10, loc="upper left", bbox_to_anchor=(0, 1.12), ncol=n_var)
         fig.tight_layout()
         pdf.savefig(fig)
         plt.close(fig)
