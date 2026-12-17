@@ -2,7 +2,7 @@
 
 Rows are variants; each row holds the slopes on two substrates at the same concentrations (read from
 the "fit" entries written by 01_plot_kinetic_fits.py). For each variant the script fits Vmax and Km
-on each substrate and computes Vmax/Km. A PDF report shows the fits (one page per variant).
+on each substrate and computes Vmax/Km. A PDF report shows the fits (one page per substrate, all variants in the same plot).
 The ratio of the two substrates and the comparison between variants are done by
 03_average_replicates.py.
 
@@ -56,7 +56,7 @@ def main():
         for substrate, cols in substrate_columns.items():
             _, _, popt, pcov = ktk.fit_michaelis_menten(d, row_of_variant[variant], cols, concentrations)
             perr = np.sqrt(np.diag(pcov))
-            print(f"      {variant:8s} {substrate:9s} Vmax = {popt[0]:.3e} +- {perr[0]:.1e} RFU/s"
+            print(f"      {variant:8s} {substrate:9s} Vmax = {popt[0]:.3e} +- {perr[0]:.1e} AU/s"
                   f"  Km = {popt[1]:.3g} +- {perr[1]:.2g} mM")
             if popt[1] < concentrations.min():
                 print(f"      ! Km below the lowest concentration ({concentrations.min():g} mM): "

@@ -24,6 +24,9 @@ style = {
     "axes.spines.right": False,  # hide right frame
 }
 
+OCTAVE_COLORS = [(0, 0.4470, 0.7410), (0.8500, 0.3250, 0.0980), (0.9290, 0.6940, 0.1250), (0.4940, 0.1840, 0.5560),
+                 (0.4660, 0.6740, 0.1880), (0.3010, 0.7450, 0.9330), (0.6350, 0.0780, 0.1840)]  # Octave default colororder, one per variant
+
 text_box = dict(facecolor="white", alpha=0.6, edgecolor="none", pad=1.5)  # white background, alpha 0.6
 
 
@@ -59,7 +62,7 @@ def plot_kinetics_pdf(d, pdf_filename, n_points=50, ylim=(0, 1.2)):
                     ax.set_yticks([0, 0.5, 1.])
                     ax.set_xticks([0, 2500, 5000])
                     if k % 3 == 0:
-                        ax.set_ylabel("Abs. 405 nm (RFU)")
+                        ax.set_ylabel("Abs. 405 nm (AU)")
                     if k >= 3:
                         ax.set_xlabel("Time (s)")
             pdf.savefig(fig)
@@ -67,32 +70,28 @@ def plot_kinetics_pdf(d, pdf_filename, n_points=50, ylim=(0, 1.2)):
 
 
 def plot_michaelis_menten_pdf(d, pdf_filename, variants_to_plot, row_of_variant, substrate_columns, concentrations):
-    """A4 page per variant: slopes vs [S] with the Michaelis-Menten fit, one panel per substrate."""
+    """One page per substrate: slopes vs [S] with the Michaelis-Menten fit, all variants in the same plot.
+
+    Each variant keeps one color (OCTAVE_COLORS, same as the mCherry bars) for its points and its fit curve.
+    """
     mm_pdf_style = {**style, "font.size": 11, "pdf.fonttype": 42}
 
     with plt.rc_context(mm_pdf_style), PdfPages(pdf_filename) as pdf:
-        for variant in variants_to_plot:
-            row_label = row_of_variant[variant]
-            fig = plt.figure(figsize=(8.27, 11.69))  # A4 portrait
-            header, *subfigs = fig.subfigures(1 + len(substrate_columns), 1, height_ratios=[0.1] + [1] * len(substrate_columns))
-            header.suptitle(variant, fontsize=20)
-            for subfig, (substrate, cols) in zip(subfigs, substrate_columns.items()):
-                ax = subfig.subplots(1, 1, gridspec_kw=dict(top=0.88, bottom=0.17, left=0.15, right=0.95))
-                slopes, slope_errors, popt, pcov = fit_michaelis_menten(d, row_label, cols, concentrations)
-                perr = np.sqrt(np.diag(pcov))
-
-                ax.errorbar(concentrations, slopes, yerr=slope_errors, fmt="o", color="black",
+        for substrate, cols in substrate_columns.items():
+            fig, ax = plt.subplots(figsize=(6, 4.5))
+            s_fit = np.linspace(0, concentrations.max(), 300)
+            for i, variant in enumerate(variants_to_plot):
+                color = OCTAVE_COLORS[i % len(OCTAVE_COLORS)]
+                slopes, slope_errors, popt, pcov = fit_michaelis_menten(d, row_of_variant[variant], cols, concentrations)
+                ax.errorbar(concentrations, slopes, yerr=slope_errors, fmt="o", color=color,
                             markerfacecolor="none", capsize=3)
-                s_fit = np.linspace(0, concentrations.max(), 300)
-                ax.plot(s_fit, michaelis_menten(s_fit, *popt), "r-")
-                ax.text(0.97, 0.05,
-                        r"$V_\mathrm{max}$ = " + slope_label(popt[0], perr[0], "RFU/s") + "\n"
-                        r"$K_m$ = " + slope_label(popt[1], perr[1], "mM"),
-                        color="red", bbox=text_box, transform=ax.transAxes, ha="right", va="bottom", fontsize=10)
-                ax.set_title(substrate, fontsize=14)
-                ax.set_xlabel("[Substrate] (mM)")
-                ax.set_ylabel("Slope (RFU/s)")
-                ax.set_ylim(bottom=0)
+                ax.plot(s_fit, michaelis_menten(s_fit, *popt), "-", color=color, label=variant)
+            ax.set_title(substrate, fontsize=14)
+            ax.set_xlabel("[Substrate] (mM)")
+            ax.set_ylabel("Initial velocity (AU/s)")
+            ax.set_ylim(bottom=0)
+            ax.legend(frameon=False, fontsize=10)
+            fig.tight_layout()
             pdf.savefig(fig)
             plt.close(fig)
 

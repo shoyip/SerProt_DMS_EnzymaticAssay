@@ -27,7 +27,7 @@ def main():
     parser.add_argument("--output-pdf", default=str(RESULTS_DIR / "kinetic_fits.pdf"), help="output PDF report")
     parser.add_argument("--n-points", type=int, default=50, help="number of first time points to plot (default 50)")
     parser.add_argument("--ylim", type=float, nargs=2, default=[0, 1.2], metavar=("YMIN", "YMAX"),
-                        help="y axis limits in RFU (default 0 1.2)")
+                        help="y axis limits in AU (default 0 1.2)")
     args = parser.parse_args()
     output_json = args.output_json or args.data_filename
 
@@ -37,7 +37,7 @@ def main():
     print("[2/4] Fitting a line on the interval of each well")
     fit_wells, slopes, slope_errs = ktk.fit_all_slopes(d)
     for well, slope, slope_err in zip(fit_wells, slopes, slope_errs):
-        print(f"      {well:4s} {d['wells'][well]['name']:35s} slope = {slope:.3e} +- {slope_err:.1e} RFU/s")
+        print(f"      {well:4s} {d['wells'][well]['name']:35s} slope = {slope:.3e} +- {slope_err:.1e} AU/s")
     print(f"      {len(fit_wells)} wells fitted, {len(d['wells']) - len(fit_wells)} without interval")
     if not fit_wells:
         raise SystemExit("No well has an interval: run scripts/select_intervals.py first.")

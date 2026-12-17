@@ -62,7 +62,7 @@ def michaelis_menten(s, vmax, km):
     return vmax * s / (km + s)
 
 
-def slope_label(slope, err, unit="RFU/s"):
+def slope_label(slope, err, unit="AU/s"):
     """'(m ± e) × 10^n unit': value and error share the power of ten of the slope.
 
     Rounding rule: the error keeps 1 significant digit, or 2 if its first
@@ -190,12 +190,12 @@ def plot_michaelis_menten_pages(pdf, d, label, variants, rows, substrate_columns
                 s_fit = np.linspace(0, concentrations.max(), 300)
                 ax.plot(s_fit, michaelis_menten(s_fit, *popt), "r-")
                 ax.text(0.97, 0.05,
-                        r"$V_\mathrm{max}$ = " + slope_label(popt[0], perr[0], "RFU/s") + "\n"
+                        r"$V_\mathrm{max}$ = " + slope_label(popt[0], perr[0], "AU/s") + "\n"
                         r"$K_m$ = " + slope_label(popt[1], perr[1], "mM"),
                         color="red", bbox=text_box, transform=ax.transAxes, ha="right", va="bottom", fontsize=10)
                 ax.set_title(substrate, fontsize=14)
                 ax.set_xlabel("[Substrate] (mM)")
-                ax.set_ylabel("Slope (RFU/s)")
+                ax.set_ylabel("Initial velocity (AU/s)")
                 ax.set_ylim(bottom=0)
             pdf.savefig(fig)
             plt.close(fig)
@@ -323,7 +323,7 @@ def main():
                 perr = np.sqrt(np.diag(pcov))
                 effs[substrate] = efficiency(d, rows[variant], cols, concentrations, keep)
                 warn = "  ! Km below the lowest concentration used" if popt[1] < concentrations[keep].min() else ""
-                print(f"        {variant:8s} {substrate:9s} Vmax = {popt[0]:.3e} +- {perr[0]:.1e} RFU/s  "
+                print(f"        {variant:8s} {substrate:9s} Vmax = {popt[0]:.3e} +- {perr[0]:.1e} AU/s  "
                       f"Km = {popt[1]:.3g} +- {perr[1]:.2g} mM  "
                       f"Vmax/Km = {effs[substrate][0]:.3g} +- {effs[substrate][1]:.2g}{warn}")
             ratio, ratio_err = efficiency_ratio(*effs[sub_num], *effs[sub_den])

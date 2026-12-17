@@ -23,8 +23,7 @@ import kinetics_tk as ktk
 ROOT = Path(__file__).resolve().parents[0]
 DEFAULT_FILES = [str(ROOT / "data" / "interim" / f"Replicate{n}_updated.json") for n in (1, 2, 3)]
 LABELS = {"Tr": "WT", "TrY228M": "Y228M", "TrS190G": "S190G", "TrG226A": "G226A"}  # tick labels
-OCTAVE_COLORS = [(0, 0.4470, 0.7410), (0.8500, 0.3250, 0.0980), (0.9290, 0.6940, 0.1250), (0.4940, 0.1840, 0.5560),
-                 (0.4660, 0.6740, 0.1880), (0.3010, 0.7450, 0.9330), (0.6350, 0.0780, 0.1840)]  # Octave default colororder, one per variant
+OCTAVE_COLORS = ktk.OCTAVE_COLORS
 
 
 def mcherry_values(d, variant, n_rows=8, n_cols=12):

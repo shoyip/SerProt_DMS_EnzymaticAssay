@@ -184,7 +184,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ax.clear()
         self.ax.plot(self.t, self.y, ".-")
         self.ax.set_xlabel("Time (s)")
-        self.ax.set_ylabel("Absorbance at 405 nm (RFU)")
+        self.ax.set_ylabel("Absorbance at 405 nm (AU)")
         name = self.data["wells"][well].get("name", "")
         self.ax.set_title(f"{well}  {name}")
 

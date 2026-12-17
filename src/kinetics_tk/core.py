@@ -69,7 +69,7 @@ def parse_substrates(items):
     return substrate_columns
 
 
-def slope_label(slope, err, unit="RFU/s"):
+def slope_label(slope, err, unit="AU/s"):
     """'(m ± e) × 10^n unit': value and error share the power of ten of the slope.
 
     Rounding rule: the error keeps 1 significant digit, or 2 if its first
