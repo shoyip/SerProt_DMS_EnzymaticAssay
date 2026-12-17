@@ -28,7 +28,7 @@ def main():
     parser.add_argument("data_filename", help="JSON file with the slope fits (01_plot_kinetic_fits.py output)")
     parser.add_argument("--concentrations", type=float, nargs="+", default=[5, 2, 1, 0.5, 0.2, 0.1],
                         help="substrate concentrations in mM, in the order of the plate columns")
-    parser.add_argument("--variants", nargs="+", default=["Tr", "TrY228M", "TrS190G", "TrG226A"],
+    parser.add_argument("--variants", nargs="+", default=ktk.DEFAULT_VARIANTS,
                         help="variants to analyse, in plotting order")
     parser.add_argument("--substrates", nargs="+", default=["AAPR-pNA=1-6", "AAPK-pNA=7-12"],
                         metavar="NAME=FIRST-LAST", help="substrate name and its plate columns (1-based, inclusive)")

@@ -22,7 +22,6 @@ import kinetics_tk as ktk
 
 ROOT = Path(__file__).resolve().parents[0]
 DEFAULT_FILES = [str(ROOT / "data" / "interim" / f"Replicate{n}_updated.json") for n in (1, 2, 3)]
-LABELS = {"Tr": "WT", "TrY228M": "Y228M", "TrS190G": "S190G", "TrG226A": "G226A"}  # tick labels
 OCTAVE_COLORS = ktk.OCTAVE_COLORS
 
 
@@ -35,7 +34,7 @@ def mcherry_values(d, variant, n_rows=8, n_cols=12):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("data_filenames", nargs="*", default=DEFAULT_FILES, help="JSON files of the replicates")
-    parser.add_argument("--variants", nargs="+", default=["Tr", "TrY228M", "TrS190G", "TrG226A"],
+    parser.add_argument("--variants", nargs="+", default=ktk.DEFAULT_VARIANTS,
                         help="variants to plot, in plotting order")
     parser.add_argument("--output-pdf", default=str(ROOT / "results" / "mcherry_levels.pdf"),
                         help="output PDF of the mCherry levels")
@@ -61,7 +60,7 @@ def main():
         for i, v in enumerate(args.variants):
             x = np.arange(n_rep) + (i - (n_var - 1) / 2) * width
             ax.bar(x, means[:, i], width, yerr=stds[:, i], capsize=3, color=OCTAVE_COLORS[i % len(OCTAVE_COLORS)],
-                   edgecolor="black", linewidth=0.8, label=LABELS.get(v, v))
+                   edgecolor="black", linewidth=0.8, label=ktk.variant_label(v))
             for xi, r in zip(x, range(n_rep)):
                 values = wells[r][i]
                 ax.plot(np.full(len(values), xi), values, "o", color="black", markerfacecolor="none",

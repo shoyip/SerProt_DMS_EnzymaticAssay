@@ -31,7 +31,7 @@ def main():
     parser.add_argument("data_filenames", nargs="+", help="JSON files of the replicates (01_plot_kinetic_fits.py output)")
     parser.add_argument("--concentrations", type=float, nargs="+", default=[5, 2, 1, 0.5, 0.2, 0.1],
                         help="substrate concentrations in mM, in the order of the plate columns")
-    parser.add_argument("--variants", nargs="+", default=["Tr", "TrY228M", "TrS190G", "TrG226A"],
+    parser.add_argument("--variants", nargs="+", default=ktk.DEFAULT_VARIANTS,
                         help="variants to analyse, in plotting order")
     parser.add_argument("--reference", default="Tr", help="variant the others are compared with (default Tr)")
     parser.add_argument("--alpha", type=float, default=0.01, help="significance level (0.01 = 99%% confidence)")

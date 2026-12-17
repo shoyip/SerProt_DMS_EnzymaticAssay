@@ -1,5 +1,6 @@
 """Core functions: models, JSON input/output and well bookkeeping."""
 
+import re
 import json
 
 import numpy as np
@@ -42,6 +43,19 @@ def get_activity(d, well):
 def row_of_variant(d, n_rows=8):
     """Map variant name -> plate row letter, from the well names 'variant vs substrate conc' of column 1."""
     return {d["wells"][chr(ord("A") + r) + "1"]["name"].split(" vs ")[0]: chr(ord("A") + r) for r in range(n_rows)}
+
+
+# Variants analysed and plotted by default (plate names, in plotting order). The plate also holds other
+# variants (e.g. TrS195A) and the mCherry control, which are left out of the plots.
+DEFAULT_VARIANTS = ["Tr", "TrY228M", "TrS190G", "TrG226A"]
+
+
+def variant_label(name):
+    """Display name of a variant: 'Tr' -> 'WT', 'TrAxB' (e.g. 'TrY228M') -> 'AxB' ('Y228M'). Others unchanged."""
+    if name == "Tr":
+        return "WT"
+    match = re.fullmatch(r"Tr([A-Z]\d+[A-Z])", name)
+    return match.group(1) if match else name
 
 
 def group_wells_by_variant(d, n_rows=8, n_cols=12):

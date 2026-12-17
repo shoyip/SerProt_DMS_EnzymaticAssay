@@ -28,6 +28,8 @@ def main():
     parser.add_argument("--n-points", type=int, default=50, help="number of first time points to plot (default 50)")
     parser.add_argument("--ylim", type=float, nargs=2, default=[0, 1.2], metavar=("YMIN", "YMAX"),
                         help="y axis limits in AU (default 0 1.2)")
+    parser.add_argument("--variants", nargs="+", default=ktk.DEFAULT_VARIANTS,
+                        help="variants to plot in the PDF, by plate name (default: the selected variants)")
     args = parser.parse_args()
     output_json = args.output_json or args.data_filename
 
@@ -46,7 +48,7 @@ def main():
     ktk.save_json(d, output_json)
 
     print(f"[4/4] Plotting the traces and fits -> {args.output_pdf}")
-    ktk.plot_kinetics_pdf(d, args.output_pdf, n_points=args.n_points, ylim=args.ylim)
+    ktk.plot_kinetics_pdf(d, args.output_pdf, n_points=args.n_points, ylim=args.ylim, variants=args.variants)
     print("Done.")
 
 

@@ -36,6 +36,8 @@ from matplotlib.backends.backend_pdf import PdfPages
 from scipy.optimize import curve_fit
 from scipy.stats import norm
 
+import kinetics_tk as ktk
+
 RESULTS_DIR = Path(__file__).resolve().parents[0] / "results"
 
 # fontTools warns about the 'created'/'modified' timestamps of the cmr10 font when embedding it in a PDF (harmless)
@@ -175,7 +177,7 @@ def plot_michaelis_menten_pages(pdf, d, label, variants, rows, substrate_columns
             fig = plt.figure(figsize=(8.27, 11.69))  # A4 portrait
             header, *subfigs = fig.subfigures(1 + len(substrate_columns), 1,
                                               height_ratios=[0.1] + [1] * len(substrate_columns))
-            header.suptitle(f"{variant}  ({label})", fontsize=20)
+            header.suptitle(f"{ktk.variant_label(variant)}  ({label})", fontsize=20)
             for subfig, (substrate, cols) in zip(subfigs, substrate_columns.items()):
                 ax = subfig.subplots(1, 1, gridspec_kw=dict(top=0.88, bottom=0.17, left=0.15, right=0.95))
                 slopes, slope_errors, popt, pcov = fit_michaelis_menten(d, rows[variant], cols,
@@ -237,7 +239,7 @@ def plot_ratio_page(pdf, variants, ratios, ratio_errors, n_replicates, reference
                         va="bottom", fontsize=11 if p_values[variant] < 5e-2 else 9)
                 level *= 2.0
             ax.set_ylim(top=level * 1.2)
-            ax.plot([], [], " ", label=f"**** $p<0.0001$ (z-test vs {reference})")
+            ax.plot([], [], " ", label=f"**** $p<0.0001$ (z-test vs {ktk.variant_label(reference)})")
         if reference in variants:  # dashed line at the reference ratio, shaded by its error
             ref_i = variants.index(reference)
             ax.axhline(ratios[ref_i], color="gray", linestyle="--", linewidth=0.8)
@@ -245,7 +247,7 @@ def plot_ratio_page(pdf, variants, ratios, ratio_errors, n_replicates, reference
                        color="gray", alpha=0.2, linewidth=0)
         ax.legend(frameon=False, fontsize=10, loc="lower left", bbox_to_anchor=(0, 0.02))
         ax.set_xticks(range(len(variants)))
-        ax.set_xticklabels(variants, rotation=45, ha="right")
+        ax.set_xticklabels([ktk.variant_label(v) for v in variants], rotation=45, ha="right")
         ax.set_ylabel(r"$\dfrac{(V_\mathrm{max}/K_m)_\mathrm{AAPR}}{(V_\mathrm{max}/K_m)_\mathrm{AAPK}}$", fontsize=18)
         fig.tight_layout()
         pdf.savefig(fig)
@@ -269,7 +271,7 @@ def main():
                         help="concentrations (mM) left out of the Michaelis-Menten fits (default 5)")
     parser.add_argument("--concentrations", type=float, nargs="+", default=[5, 2, 1, 0.5, 0.2, 0.1],
                         help="substrate concentrations in mM, in the order of the plate columns")
-    parser.add_argument("--variants", nargs="+", default=["Tr", "TrY228M", "TrS190G", "TrG226A"],
+    parser.add_argument("--variants", nargs="+", default=ktk.DEFAULT_VARIANTS,
                         help="variants to analyse, in plotting order")
     parser.add_argument("--reference", default="Tr", help="variant the others are compared with (default Tr)")
     parser.add_argument("--alpha", type=float, default=0.01, help="significance level (0.01 = 99%% confidence)")
